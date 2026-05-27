@@ -78,7 +78,10 @@ namespace BouraniZdi {
 
       // init kuličky
       mobjCoords = new Point(0, 0);
-      mintSpeedX = mintSpeedY = 3;
+      mintSpeedX = mintSpeedY = 100;
+
+      // init stopek
+      mobjStopwatch = new Stopwatch();
     }
 
     /// <summary>
@@ -99,15 +102,18 @@ namespace BouraniZdi {
       // vymayání kuličky na předchozím místě
       mobjGraphics.FillEllipse(Brushes.White, mobjCoords.X, mobjCoords.Y, cnSize, cnSize);
 
-      // posunout kuličku
-      mobjCoords.X = mobjCoords.X + mintSpeedX;
-      mobjCoords.Y = mobjCoords.Y + mintSpeedY;
+      double ldblDeltaTime = mobjStopwatch.Elapsed.TotalSeconds;
+      mobjStopwatch.Restart();
 
-      if (mobjCoords.X + cnSize > pbCanvas.Width ||
+      // posunout kuličku
+      mobjCoords.X = (int)(mobjCoords.X + mintSpeedX * ldblDeltaTime);
+      mobjCoords.Y = (int)(mobjCoords.Y + mintSpeedY * ldblDeltaTime);
+
+      if (mobjCoords.X + cnSize * ldblDeltaTime > pbCanvas.Width ||
           mobjCoords.X < 0) {
         mintSpeedX = mintSpeedX * (-1);
       }
-      if (mobjCoords.Y + cnSize > pbCanvas.Height ||
+      if (mobjCoords.Y + cnSize * ldblDeltaTime > pbCanvas.Height ||
           mobjCoords.Y < 0) {
         mintSpeedY = mintSpeedY * (-1);
       }
