@@ -28,16 +28,24 @@ namespace BouraniZdi {
     clsBall mobjBall;
 
     /// <summary>
+    /// Pole kostiček
+    /// </summary>
+    clsBrick[] mobjBricks;
+
+    /// <summary>
+    /// Počet sloupců kostiček
+    /// </summary>
+    const int cnBrickColCount = 10;
+
+    /// <summary>
+    /// Počet řádků kostiček
+    /// </summary>
+    const int cnBrickRowCount = 4;
+
+    /// <summary>
     /// Stopky pro plynulé měření času a vypočítání pozice kuličky
     /// </summary>
     Stopwatch mobjStopwatch;
-
-    /// <summary>
-    /// 
-    /// </summary>
-    Point mobjCoords;
-    int mintSpeedX, mintSpeedY;
-    const int cnSize = 20;
 
     public formMain() {
       InitializeComponent();
@@ -70,18 +78,23 @@ namespace BouraniZdi {
       CreateBitmapAndGraphics();
 
       // vytvořit kuličku
-      mobjBall = new clsBall();
+      mobjBall = new clsBall(mobjGraphics, 100, 100);
 
-      // nastavení timeru
-      tmrPaint.Interval = 20; // ms
-      tmrPaint.Enabled = true;
+      // vytvořit kostičky
+      mobjBricks = new clsBrick[cnBrickColCount * cnBrickRowCount];
+      for (int i = 0; i < cnBrickRowCount; i++) {
+        for (int j = 0; j < cnBrickColCount; j++) {
+          mobjBricks[i * cnBrickColCount + j] = new clsBrick(mobjGraphics, 10 + j * 60, 10 + i * 40);
+        }
+      }
 
-      // init kuličky
-      mobjCoords = new Point(0, 0);
-      mintSpeedX = mintSpeedY = 100;
 
       // init stopek
       mobjStopwatch = new Stopwatch();
+
+      // nastavení timeru
+      tmrPaint.Interval = 1; // ms
+      tmrPaint.Enabled = true;
     }
 
     /// <summary>
@@ -94,32 +107,19 @@ namespace BouraniZdi {
     }
 
     /// <summary>
-    /// Timer tick pro vykreslování
+    /// Timer tick pro update stavu a vykreslování
     /// </summary>
     /// <param name="sender"></param>
     /// <param name="e"></param>
     private void tmrPaint_Tick(object sender, EventArgs e) {
       // vymayání kuličky na předchozím místě
-      mobjGraphics.FillEllipse(Brushes.White, mobjCoords.X, mobjCoords.Y, cnSize, cnSize);
-
       double ldblDeltaTime = mobjStopwatch.Elapsed.TotalSeconds;
       mobjStopwatch.Restart();
+      mobjBall.UpdateAndDraw(ldblDeltaTime);
 
-      // posunout kuličku
-      mobjCoords.X = (int)(mobjCoords.X + mintSpeedX * ldblDeltaTime);
-      mobjCoords.Y = (int)(mobjCoords.Y + mintSpeedY * ldblDeltaTime);
-
-      if (mobjCoords.X + cnSize * ldblDeltaTime > pbCanvas.Width ||
-          mobjCoords.X < 0) {
-        mintSpeedX = mintSpeedX * (-1);
+      foreach (clsBrick objBrick in mobjBricks) {
+        objBrick.UpdateAndDraw(ldblDeltaTime);
       }
-      if (mobjCoords.Y + cnSize * ldblDeltaTime > pbCanvas.Height ||
-          mobjCoords.Y < 0) {
-        mintSpeedY = mintSpeedY * (-1);
-      }
-
-      // vykreslení kuličky
-      mobjGraphics.FillEllipse(Brushes.Blue, mobjCoords.X, mobjCoords.Y, cnSize, cnSize);
       pbCanvas.Invalidate();
     }
   }
