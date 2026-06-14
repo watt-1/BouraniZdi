@@ -23,24 +23,54 @@ namespace BouraniZdi {
     Bitmap mobjCanvasBitmap;
 
     /// <summary>
+    /// Plošina, kterou ovládá hráč
+    /// </summary>
+    clsPlatform mobjPlatform;
+
+    /// <summary>
+    /// Vzdálenost, o kterou se posune plošina při stisku klávesy
+    /// </summary>
+    const int cnPlatformMoveDelta = 20;
+
+    /// <summary>
     /// Kulička
     /// </summary>
     clsBall mobjBall;
 
     /// <summary>
-    /// Pole kostiček
+    /// List kostiček/balónků - objektů, které má uživatel rozbít
     /// </summary>
-    clsBrick[] mobjBricks;
+    List<clsDestroyableGraphicalObject> mobjDestroyableObjects;
 
     /// <summary>
-    /// Počet sloupců kostiček
+    /// Počet sloupců objektů k rozbití
     /// </summary>
-    const int cnBrickColCount = 10;
+    const int cnDestroyableObjectColCount = 11;
 
     /// <summary>
-    /// Počet řádků kostiček
+    /// Počet řádků objektů k rozbití
     /// </summary>
-    const int cnBrickRowCount = 4;
+    const int cnDestroyableObjectRowCount = 4;
+
+    /// <summary>
+    /// Počáteční X souřadnice objektů k rozbití
+    /// </summary>
+    const int cnDestroyableObjectsX = 7;
+
+    /// <summary>
+    /// Počáteční Y souřadnice objektů k rozbití
+    /// </summary>
+    const int cnDestroyableObjectsY = 10;
+
+    /// <summary>
+    /// Mezera mezi jednotlivými sloupci objektů k rozbití
+    /// </summary>
+    const int cnDestroyableObjectColSpacing = 70;
+
+    /// <summary>
+    /// Mezera mezi jednotlivými řádky objektů k rozbití
+    /// </summary>
+    const int cnDestroyableObjectRowSpacing = 60;
 
     /// <summary>
     /// Stopky pro plynulé měření času a vypočítání pozice kuličky
@@ -77,24 +107,47 @@ namespace BouraniZdi {
       // inicializace grafiky
       CreateBitmapAndGraphics();
 
+      // vytvořit plošinu
+      mobjPlatform = new clsPlatform(mobjGraphics, 100, 300);
+
       // vytvořit kuličku
-      mobjBall = new clsBall(mobjGraphics, 100, 100);
+      mobjBall = new clsBall(mobjGraphics, 100, 100, mobjPlatform);
 
-      // vytvořit kostičky
-      mobjBricks = new clsBrick[cnBrickColCount * cnBrickRowCount];
-      for (int i = 0; i < cnBrickRowCount; i++) {
-        for (int j = 0; j < cnBrickColCount; j++) {
-          mobjBricks[i * cnBrickColCount + j] = new clsBrick(mobjGraphics, 10 + j * 60, 10 + i * 40);
-        }
-      }
-
+      // vytvořit balónky
+      CreateBallons();
 
       // init stopek
       mobjStopwatch = new Stopwatch();
 
       // nastavení timeru
-      tmrPaint.Interval = 1; // ms
+      tmrPaint.Interval = 10; // ms
       tmrPaint.Enabled = true;
+    }
+
+    /// <summary>
+    /// Vytvoření kostiček v listu objektů k rozbíjení
+    /// </summary>
+    private void CreateBricks() {
+      mobjDestroyableObjects = new List<clsDestroyableGraphicalObject>();
+
+      for (int i = 0; i < cnDestroyableObjectRowCount; i++) {
+        for (int j = 0; j < cnDestroyableObjectColCount; j++) {
+          mobjDestroyableObjects.Add(new clsBrick(mobjGraphics, cnDestroyableObjectsX + j * cnDestroyableObjectColSpacing, cnDestroyableObjectsY + i * cnDestroyableObjectRowSpacing));
+        }
+      }
+    }
+
+    /// <summary>
+    /// Vytvoření kostiček v listu objektů k rozbíjení
+    /// </summary>
+    private void CreateBallons() {
+      mobjDestroyableObjects = new List<clsDestroyableGraphicalObject>();
+
+      for (int i = 0; i < cnDestroyableObjectRowCount; i++) {
+        for (int j = 0; j < cnDestroyableObjectColCount; j++) {
+          mobjDestroyableObjects.Add(new clsBallon(mobjGraphics, cnDestroyableObjectsX + j * cnDestroyableObjectColSpacing, cnDestroyableObjectsY + i * cnDestroyableObjectRowSpacing));
+        }
+      }
     }
 
     /// <summary>
@@ -112,15 +165,65 @@ namespace BouraniZdi {
     /// <param name="sender"></param>
     /// <param name="e"></param>
     private void tmrPaint_Tick(object sender, EventArgs e) {
-      // vymayání kuličky na předchozím místě
+      // výpočet uplynulého času od posledního update pro plynulé pohyby
       double ldblDeltaTime = mobjStopwatch.Elapsed.TotalSeconds;
       mobjStopwatch.Restart();
+
+      // aktualizace a vykreslení kuličky
       mobjBall.UpdateAndDraw(ldblDeltaTime);
 
-      foreach (clsBrick objBrick in mobjBricks) {
-        objBrick.UpdateAndDraw(ldblDeltaTime);
+      // vykreslení plošiny
+      mobjPlatform.UpdateAndDraw(ldblDeltaTime);
+
+      // vykreslení objektů ke zničení a kontrola kolizí (for loop od konce, abychom mohli rovnou odstraňovat rozbité objekty)
+      for (int i = mobjDestroyableObjects.Count - 1; i >= 0; i--) {
+        clsDestroyableGraphicalObject objDestroyableObject = mobjDestroyableObjects[i];
+
+        // kontrola kolize s míčkem
+        if (objDestroyableObject.IsCollidingWithBall(mobjBall)) {
+          // kolize -> odstranit objekt
+          mobjDestroyableObjects.RemoveAt(i);
+          objDestroyableObject.Erase();
+
+          // všechny objekty byly zničeny
+          if (mobjDestroyableObjects.Count == 0) {
+            // pokud byl poslední objekt kostka, bude další kolo s balónky a naopak
+            if (objDestroyableObject is clsBrick) {
+              CreateBallons();
+            } else {
+              CreateBricks();
+            }
+
+            // maximální rychlost míčku je 2000
+            if (Math.Abs(mobjBall.intSpeedX) < 2000) {
+              // zrychlí míček na 120 % aktuální rychlosti
+              mobjBall.IncreaseSpeedByMultiplication(1.2);
+            }
+          }
+        } else {
+          // bez kolize -> vykreslení
+          objDestroyableObject.UpdateAndDraw(ldblDeltaTime);
+        }
       }
+
+      // invalidace plátna pro překreslení bitmapy s aktualizovaným obsahem
       pbCanvas.Invalidate();
+    }
+
+    /// <summary>
+    /// Stisk klávesy
+    /// </summary>
+    /// <param name="sender"></param>
+    /// <param name="e"></param>
+    private void formMain_KeyDown(object sender, KeyEventArgs e) {
+
+      if (e.KeyValue == (int)Keys.Left) {
+        // posun plošiny doleva
+        mobjPlatform.Move(-cnPlatformMoveDelta);
+      } else if (e.KeyValue == (int)Keys.Right) {
+        // posun plošiny doprava
+        mobjPlatform.Move(cnPlatformMoveDelta);
+      }
     }
   }
 }

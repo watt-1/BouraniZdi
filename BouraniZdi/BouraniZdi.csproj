@@ -47,8 +47,11 @@
   </ItemGroup>
   <ItemGroup>
     <Compile Include="clsBall.cs" />
+    <Compile Include="clsBallon.cs" />
     <Compile Include="clsBrick.cs" />
+    <Compile Include="clsDestroyableGraphicalObject.cs" />
     <Compile Include="clsGraphicalObject.cs" />
+    <Compile Include="clsPlatform.cs" />
     <Compile Include="Form1.cs">
       <SubType>Form</SubType>
     </Compile>

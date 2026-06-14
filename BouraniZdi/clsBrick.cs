@@ -6,18 +6,32 @@ using System.Text;
 using System.Threading.Tasks;
 
 namespace BouraniZdi {
-  internal class clsBrick : clsGraphicalObject {
+  internal class clsBrick : clsDestroyableGraphicalObject {
 
     /// <summary>
-    /// velikost Y
+    /// šířka kostičky
     /// </summary>
-    const int cnSizeX = 40;
+    const int cnWidth = 50;
 
 
     /// <summary>
-    /// velikost X
+    /// výška kostičky
     /// </summary>
-    const int cnSizeY = 30;
+    const int cnHeight = 55;
+
+    /// <summary>
+    /// šířka kostičky (read-only)
+    /// </summary>
+    public int intWidth {
+      get {  return cnWidth; }
+    }
+
+    /// <summary>
+    /// výška kostičky (read-only)
+    /// </summary>
+    public int intHeight {
+      get { return cnHeight; }
+    }
 
     /// <summary>
     /// Konstruktor
@@ -27,8 +41,23 @@ namespace BouraniZdi {
     public clsBrick(Graphics objGraphics, int intX, int intY) : base(objGraphics, intX, intY) {
     }
 
+    /// <summary>
+    /// Vykreslení kostičky
+    /// </summary>
+    /// <param name="dblDeltaTime"></param>
     public override void UpdateAndDraw(double dblDeltaTime) {
-      mobjGraphics.FillRectangle(Brushes.Orange, mintCoordX, mintCoordY, cnSizeX, cnSizeY);
+      mobjGraphics.FillRectangle(Brushes.Orange, mintCoordX, mintCoordY, cnWidth, cnHeight);
+    }
+
+    /// <summary>
+    /// Vymazání kostičky (vykreslení bílé barvy přes ni)
+    /// </summary>
+    public override void Erase() {
+      mobjGraphics.FillRectangle(Brushes.White, mintCoordX, mintCoordY, cnWidth, cnHeight);
+    }
+
+    public override bool IsCollidingWithBall(clsBall objBall) {
+      return objBall.isCollidingWithRect(mintCoordX, mintCoordY, cnWidth, cnHeight);
     }
 
   }
