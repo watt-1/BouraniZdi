@@ -56,6 +56,11 @@ namespace BouraniZdi {
       mobjGraphics.FillRectangle(Brushes.White, mintCoordX, mintCoordY, cnWidth, cnHeight);
     }
 
+    /// <summary>
+    /// Kontrola, zda kostička koliduje s míčkem
+    /// </summary>
+    /// <param name="objBall"></param>
+    /// <returns></returns>
     public override bool IsCollidingWithBall(clsBall objBall) {
       return objBall.isCollidingWithRect(mintCoordX, mintCoordY, cnWidth, cnHeight);
     }

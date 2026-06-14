@@ -23,7 +23,7 @@ namespace BouraniZdi {
     }
 
     /// <summary>
-    /// Kontrola kolize s míčkem
+    /// Kontrola, zda koliduje s míčkem
     /// </summary>
     /// <param name="objBall"></param>
     /// <returns></returns>
