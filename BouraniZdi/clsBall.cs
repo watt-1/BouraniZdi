@@ -112,6 +112,7 @@ namespace BouraniZdi {
     /// Zjistí kolizi s plošinou, zajistí odraz a posune souřadnice kuličky ven z plošiny.
     /// </summary>
     public void ResolvePlatformCollision() {
+      // pokud nekoliduje, neřešit
       if (!isCollidingWithRect(mobjPlatform.intX, mobjPlatform.intY, mobjPlatform.intWidth, mobjPlatform.intHeight)) {
         return;
       }
