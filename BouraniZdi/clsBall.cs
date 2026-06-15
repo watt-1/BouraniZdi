@@ -33,6 +33,11 @@ namespace BouraniZdi {
     }
 
     /// <summary>
+    /// počáteční rychlost kuličky na osách X i Y (kulička se pohybuje stejnou rychlostí po obou osách)
+    /// </summary>
+    const int cnInitialSpeed = 100;
+
+    /// <summary>
     /// poloměr kuličky
     /// </summary>
     public int intRadius {
@@ -52,7 +57,7 @@ namespace BouraniZdi {
     /// <param name="intY"></param>
     public clsBall(Graphics objGraphics, int intX, int intY, clsPlatform objPlatform): base(objGraphics, intX, intY) {
       // init kuličky
-      mintSpeedX = mintSpeedY = 100;
+      mintSpeedX = mintSpeedY = cnInitialSpeed;
       mobjPlatform = objPlatform;
     }
 
