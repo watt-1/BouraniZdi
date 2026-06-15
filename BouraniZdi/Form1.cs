@@ -194,8 +194,8 @@ namespace BouraniZdi {
               CreateBricks();
             }
 
-            // maximální rychlost míčku je 2000
-            if (Math.Abs(mobjBall.intSpeedX) < 2000) {
+            // omezení rychlosti míčku
+            if (Math.Abs(mobjBall.intSpeedX) < 2227) {
               // zrychlí míček na 120 % aktuální rychlosti
               mobjBall.IncreaseSpeedByMultiplication(1.2);
             }
